@@ -1,0 +1,79 @@
+/* CD-CIS-010：既有功能不變；品牌圖形、色彩、RWD 與元件視覺應用。 */
+body {
+  font-family: Inter, "Noto Sans CJK TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+.brand { line-height: 0; flex: none; }
+.brand-logo { display:block; width:220px; height:auto; }
+.header-inner { min-height:84px; }
+.nav a.active { box-shadow:inset 0 -2px var(--color-primary); }
+.ui-icon { display:block; width:20px; height:20px; flex:none; }
+.hero {
+  background:var(--color-surface); height:252px; border:1px solid var(--color-border);
+  border-radius:16px; margin-bottom:16px; padding:24px 36px;
+  gap:32px; overflow:hidden;
+}
+.hero-content { min-width:0; flex:1; }
+.hero-eyebrow { margin-bottom:12px; font-size:14px; }
+.hero-eyebrow .ui-icon { width:18px; height:18px; }
+.hero h1 { font-size:42px; line-height:1.24; letter-spacing:-1px; font-weight:700; }
+.hero h1 span { display:block; color:var(--color-primary); }
+.hero-description { margin-top:12px; font-size:16px; }
+.hero-art {
+  width:38%; max-width:410px; height:204px; margin:0; flex:none; transform:none;
+  border-radius:20px; background:var(--color-primary-light);
+  display:flex; align-items:center; justify-content:center;
+}
+.hero-art img { width:auto; height:92%; max-width:95%; object-fit:contain; display:block; }
+.demo-notice { background:var(--color-primary-light); border-radius:8px; padding:12px 14px; align-items:flex-start; }
+.demo-notice .ui-icon { width:18px; height:18px; }
+.demo-notice strong { color:var(--color-primary-hover); }
+.filter-heading { border-bottom:0; padding-bottom:18px; position:relative; }
+.filter-heading::after {
+  content:""; position:absolute; bottom:0; left:0; right:0; height:4px;
+  background:radial-gradient(circle, var(--color-primary-secondary) 1.35px, transparent 1.9px) 0 center/10px 4px repeat-x;
+}
+.button .ui-icon { width:18px;height:18px; }
+.icon-invert { filter:brightness(0) invert(1); }
+.button-secondary { border-color:var(--color-primary-secondary); }
+.button:disabled { background:var(--color-disabled); color:var(--color-text-secondary); border-color:var(--color-border); cursor:not-allowed; }
+.ticket-icon img { width:26px; height:26px; }
+.ticket-icon::before { display:none; }
+.deal-details {
+  position:relative; border-top:0; padding-top:18px;
+}
+.deal-details::before {
+  content:""; position:absolute; top:0; left:0; right:0; height:4px;
+  background:radial-gradient(circle, var(--color-primary-secondary) 1.35px,transparent 1.9px) 0 center/10px 4px repeat-x;
+}
+.deal-details summary { min-height:44px; }
+.empty-icon img { width:36px; height:36px; }
+.footer-inner .brand-logo { width:220px; }
+@media(max-width:1023px) {
+  .hero { height:228px; padding:24px; }
+  .hero h1 { font-size:38px; }
+  .hero-art { height:172px; max-width:320px; }
+}
+@media(max-width:600px) {
+  .header-inner { min-height:76px; }
+  .brand-logo { width:220px; }
+  .nav { top:68px; }
+  .hero { min-height:0; height:auto; padding:22px 18px 16px; flex-direction:column; align-items:stretch; gap:14px; }
+  .hero h1 { font-size:32px; letter-spacing:-.4px; }
+  .hero-description { font-size:14px; margin-top:9px; }
+  .hero-art { display:flex; width:100%; height:132px; max-width:none; border-radius:14px; }
+  .hero-eyebrow { font-size:12px; margin-bottom:9px; }
+  .demo-notice { padding:10px; }
+  .ticket-icon img { width:22px; height:22px; }
+  .card-main { flex-wrap:wrap; }
+  .card-info { flex:1 1 155px; }
+  .card-price { flex:0 0 90px; min-width:0; }
+  .results-toolbar { align-items:flex-start; }
+  .results-toolbar h2 { font-size:19px; }
+  .sort-label select { width:136px; }
+  .deal-details { margin-top:12px; padding-top:7px; }
+  .filter-content .radio-options.three { gap:18px; }
+}
+@media(max-width:340px) {
+  .results-toolbar {flex-wrap:wrap;}
+  .header-inner {gap:8px;}
+}

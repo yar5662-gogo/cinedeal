@@ -1,0 +1,22 @@
+/* CineDeal Color System v1.0 — sRGB */
+:root {
+  /* Primary */
+  --color-primary: #315FD0;
+  --color-primary-hover: #254CAE;
+  --color-primary-secondary: #7293E5;
+  --color-primary-light: #EAF0FF;
+  /* Neutral */
+  --color-text: #202938;
+  --color-text-secondary: #667085;
+  --color-border: #D9E1EC;
+  --color-background: #F5F7FB;
+  --color-surface: #FFFFFF;
+  --color-disabled: #EEF1F6;
+  /* Semantic foreground and background pairs */
+  --color-success: #24764C;
+  --color-success-light: #E9F6EE;
+  --color-warning: #916018;
+  --color-warning-light: #FFF3D9;
+  --color-error: #C53A40;
+  --color-error-light: #FDEBEC;
+}

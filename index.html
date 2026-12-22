@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CineDeal 台中市一般 2D 電影票優惠篩選器。">
+  <meta name="theme-color" content="#315FD0">
+  <title>CineDeal.｜電影優惠通</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="color-tokens.css">
+  <link rel="stylesheet" href="brand-cis.css">
+  <script src="deals.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#search">跳至優惠搜尋</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="CineDeal 首頁">
+        <img class="brand-logo" src="assets/logo-h01.svg" alt="CineDeal 電影優惠通">
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-controls="navigation" aria-expanded="false" type="button" aria-label="開啟導覽選單"><span></span><span></span><span></span></button>
+      <nav class="nav" id="navigation" aria-label="主要導覽">
+        <a href="#search" class="active">優惠搜尋</a><a href="#guide">使用說明</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container main">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-content">
+        <p class="hero-eyebrow"><img class="ui-icon" src="assets/cd-pin.svg" alt=""> 台中市 · 一般 2D 電影票</p>
+        <h1 id="heroTitle">看電影，<span>不必多花錢。</span></h1>
+        <p class="hero-description">比較影城與信用卡優惠，找到適合你的購票方式。</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><img src="assets/CineDeal_G03.svg" alt=""></div>
+    </section>
+
+    <div class="demo-notice"><img class="ui-icon" src="assets/cd-info.svg" alt=""><p><strong>專題展示版本</strong>｜目前使用虛構影城、信用卡及票價資料，非實際購票優惠。</p></div>
+
+    <section id="search" class="search-layout" aria-label="優惠搜尋">
+      <aside class="filter-panel" aria-label="篩選條件">
+        <button type="button" class="filter-toggle" id="filterToggle" aria-controls="filterContent" aria-expanded="false"><img class="ui-icon" src="assets/cd-filter.svg" alt=""><strong>篩選條件</strong><span class="filter-count" id="filterCount" hidden></span><span class="chevron" aria-hidden="true"></span></button>
+        <div class="filter-content" id="filterContent">
+          <div class="filter-heading"><img class="ui-icon" src="assets/cd-filter.svg" alt=""><h2>篩選條件</h2></div>
+          <form id="filterForm">
+            <div class="form-group">
+              <label for="district">觀影地區</label>
+              <select id="district" name="district"><option value="all">不限地區</option><option value="西屯區">西屯區</option><option value="北區">北區</option><option value="南屯區">南屯區</option><option value="東區">東區</option></select>
+            </div>
+            <div class="form-group">
+              <label for="cinema">影城分店</label>
+              <select id="cinema" name="cinema"><option value="all">所有影城</option></select>
+            </div>
+            <fieldset class="form-group">
+              <legend>觀影日別</legend>
+              <div class="radio-options three">
+                <label class="option"><input type="radio" name="day" value="all" checked>不限</label>
+                <label class="option"><input type="radio" name="day" value="weekday">平日</label>
+                <label class="option"><input type="radio" name="day" value="weekend">假日</label>
+              </div>
+            </fieldset>
+            <fieldset class="form-group section-separator">
+              <legend>持有的信用卡</legend>
+              <p class="field-help">可複選；不勾選則瀏覽全部優惠。</p>
+              <label class="check-option"><input type="checkbox" name="card" value="none">無需信用卡</label>
+              <label class="check-option"><input type="checkbox" name="card" value="a">A 銀行｜經典卡</label>
+              <label class="check-option"><input type="checkbox" name="card" value="b">B 銀行｜享樂卡</label>
+              <label class="check-option"><input type="checkbox" name="card" value="c">C 銀行｜生活卡</label>
+              <label class="check-option"><input type="checkbox" name="card" value="d">D 銀行｜回饋卡</label>
+            </fieldset>
+            <fieldset class="form-group section-separator">
+              <legend>身分資格</legend>
+              <div class="radio-options three">
+                <label class="option"><input type="radio" name="identity" value="all" checked>不限</label>
+                <label class="option"><input type="radio" name="identity" value="general">一般</label>
+                <label class="option"><input type="radio" name="identity" value="student">學生</label>
+              </div>
+            </fieldset>
+            <div class="form-group budget-group">
+              <div class="label-row"><label for="budget">單張票價上限</label><output id="budgetValue" for="budget">NT$ 450</output></div>
+              <input id="budget" name="budget" type="range" min="150" max="450" step="10" value="450">
+              <div class="range-labels"><span>NT$ 150</span><span>NT$ 450</span></div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="button button-primary"><img class="ui-icon icon-invert" src="assets/cd-search.svg" alt="">搜尋優惠</button>
+              <button type="button" class="button button-secondary" id="resetButton"><img class="ui-icon" src="assets/cd-reset.svg" alt="">重設條件</button>
+            </div>
+          </form>
+        </div>
+      </aside>
+      <section class="results-panel" aria-labelledby="resultsHeading" id="resultsPanel">
+        <div class="results-toolbar">
+          <div><h2 id="resultsHeading">優惠搜尋結果</h2><p id="resultsCount" class="results-count" role="status" aria-live="polite"></p></div>
+          <label class="sort-label"><span>排序</span><select id="sort" name="sort" aria-label="排序方式"><option value="price-asc">價格由低至高</option><option value="price-desc">價格由高至低</option><option value="savings">節省金額最多</option></select></label>
+        </div>
+        <div id="appliedFilters" class="applied-filters" hidden></div>
+        <div id="dealList" class="deal-list"></div>
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-icon"><img src="assets/cd-empty.svg" alt=""></div>
+          <h3>找不到符合條件的優惠</h3><p>試著放寬票價預算、選擇其他影城，或重設篩選條件。</p>
+          <button type="button" id="emptyReset" class="button button-primary">清除所有篩選</button>
+        </div>
+        <noscript><p>請啟用 JavaScript，才能使用優惠篩選器。</p></noscript>
+      </section>
+    </section>
+
+    <section id="guide" class="guide" aria-labelledby="guideHeading">
+      <h2 id="guideHeading">使用說明</h2>
+      <div class="guide-grid">
+        <div><h3>設定觀影條件</h3><p>選擇地區、影城、日別，以及持有的卡別或身分資格。</p></div>
+        <div><h3>比較票價</h3><p>按下搜尋優惠，依價格或節省金額排序，找出合適方案。</p></div>
+        <div><h3>確認適用規定</h3><p>展開卡片閱讀資格及限制。正式版購票前仍須查核官方優惠。</p></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="brand" href="#top"><img class="brand-logo" src="assets/logo-h01.svg" alt="CineDeal 電影優惠通"></a>
+      <div><p>期末專題原型 · 資料版本 v1.0</p><p>資料來源：教學用模擬資料｜不提供購票或真實優惠查詢。</p></div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+// 執行 node test-logic.js；不需要套件或網路。
+const assert = require('node:assert/strict');
+const {deals,cinemas}=require('./deals.js');
+const {filterDeals,sortDeals,defaultFilters}=require('./script.js');
+const defaults = defaultFilters();
+assert.equal(deals.length,20);
+assert.equal(filterDeals(deals,defaults).length,20);
+assert.equal(filterDeals(deals,{...defaults,district:'西屯區'}).length,5);
+assert.equal(filterDeals(deals,{...defaults,district:'西屯區',cinema:'light'}).length,0);
+assert.equal(filterDeals(deals,{...defaults,cinema:'star'}).length,5);
+assert.ok(filterDeals(deals,{...defaults,day:'weekday'}).every(x=>['weekday','all'].includes(x.day)));
+assert.ok(filterDeals(deals,{...defaults,cards:['a','b']}).every(x=>['a','b'].includes(x.card)));
+assert.ok(filterDeals(deals,{...defaults,identity:'general'}).every(x=>x.identity!=='student'));
+assert.ok(filterDeals(deals,{...defaults,budget:250}).every(x=>x.price<=250));
+assert.equal(filterDeals(deals,{...defaults,budget:150}).length,0);
+assert.equal(sortDeals(deals,'price-asc')[0].price,210);
+assert.equal(sortDeals(deals,'price-desc')[0].price,310);
+assert.equal(sortDeals(deals,'savings')[0].savings,120);
+for(const d of deals) assert.equal(d.savings,d.original-d.price);
+console.log('PASS: 14 項篩選、排序、預算、空結果及節省金額檢核。');
