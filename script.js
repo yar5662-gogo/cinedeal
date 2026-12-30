@@ -7,7 +7,7 @@ function filterDeals(data, filters) {
     const cardMatch = filters.cards.length === 0 || filters.cards.includes(deal.card);
     const identityMatch = filters.identity === "all" || deal.identity === "all" || deal.identity === filters.identity;
     const budgetMatch = deal.price <= filters.budget;
-    return districtMatch && cinemaMatch && dayMatch && cardMatch && identityMatch && budgetMatch;
+    return (!filters.type || filters.type === "all" || filters.type === deal.type) && districtMatch && cinemaMatch && dayMatch && cardMatch && identityMatch && budgetMatch;
   });
 }
 function sortDeals(data, order) {
@@ -18,7 +18,7 @@ function sortDeals(data, order) {
   });
 }
 function defaultFilters() {
-  return { district:"all", cinema:"all", day:"all", cards:[], identity:"all", budget:450 };
+  return { district:"all", cinema:"all", day:"all", cards:[], type:"all", identity:"all", budget:400 };
 }
 if (typeof module !== "undefined") module.exports = { filterDeals, sortDeals, defaultFilters };
 
@@ -39,7 +39,7 @@ if (typeof document !== "undefined") {
   const filterCount = document.querySelector("#filterCount");
   const menuToggle = document.querySelector("#menuToggle");
   const navigation = document.querySelector("#navigation");
-  const dayNames = { all:"平假日適用", weekday:"限平日", weekend:"限假日" };
+  const dayNames = { all:"不限日別", weekday:"限平日", weekend:"限假日" };
   let currentFilters = defaultFilters();
 
   // 03. 表單資料轉成一個 Object。
@@ -49,6 +49,7 @@ if (typeof document !== "undefined") {
       district: formData.get("district"),
       cinema: formData.get("cinema"),
       day: formData.get("day"),
+      type: formData.get("offerType"),
       cards: formData.getAll("card"),
       identity: formData.get("identity"),
       budget: Number(formData.get("budget"))
@@ -65,12 +66,12 @@ if (typeof document !== "undefined") {
   }
   function updateBudget() { budgetValue.textContent = "NT$ " + budget.value; }
 
-  // 04. 使用 template literal 建立卡片（僅由本地、固定的教學資料生成）。
+  // 04. 使用 template literal 建立卡片（僅由本地、已核對的靜態資料生成）。
   function createCard(deal) {
     const card = document.createElement("article");
     card.className = "deal-card";
     const cardLabel = cardNames[deal.card];
-    const eligibility = deal.identity === "student" ? "需出示有效學生證" : "一般消費者皆適用";
+    const eligibility = deal.condition;
     const dayClass = deal.day === "all" ? "success" : "warning";
     card.innerHTML = `
       <div class="card-main">
@@ -79,7 +80,7 @@ if (typeof document !== "undefined") {
           <div>
             <h3 class="card-title">${deal.cinemaName}</h3>
             <p class="card-subtitle">${deal.title}</p>
-            <p class="card-meta">${deal.district} · ${cardLabel}</p>
+            <p class="card-meta">${deal.district} · ${typeNames[deal.type]}優惠</p>
           </div>
         </div>
         <div class="card-price">
@@ -99,20 +100,21 @@ if (typeof document !== "undefined") {
         <dl class="details-content">
           <div><dt>適用資格</dt><dd>${cardLabel}；${eligibility}</dd></div>
           <div><dt>觀影限制</dt><dd>${dayNames[deal.day]}，單張一般 2D 電影票。</dd></div>
-          <div><dt>活動期限</dt><dd>尚未查證（教學示例）</dd></div>
-          <div><dt>資料來源</dt><dd>虛構範例，非官方優惠，不可作為購票依據。</dd></div>
+          <div><dt>活動期限</dt><dd>${deal.validity}</dd></div>
+          <div><dt>資料來源</dt><dd><a href="${deal.source}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">影城官方票價 ↗</a>（${deal.checked} 查核）</dd></div>
         </dl>
       </details>`;
     return card;
   }
   function appliedLabels(filters) {
     const labels = [];
+    if (filters.type !== "all") labels.push(typeNames[filters.type]);
     if (filters.district !== "all") labels.push(filters.district);
     if (filters.cinema !== "all") labels.push(cinemas.find(function(cinema) {return cinema.id === filters.cinema;}).name);
     if (filters.day !== "all") labels.push(filters.day === "weekday" ? "平日" : "假日");
     filters.cards.forEach(function(card) { labels.push(cardNames[card]); });
     if (filters.identity !== "all") labels.push(filters.identity === "student" ? "學生" : "一般");
-    if (filters.budget !== 450) labels.push("NT$ " + filters.budget + " 以下");
+    if (filters.budget !== 400) labels.push("NT$ " + filters.budget + " 以下");
     return labels;
   }
   function renderResults() {
@@ -184,7 +186,30 @@ if (typeof document !== "undefined") {
     });
   });
 
-  // 06. 初始化：顯示所有範例優惠，預設由低價到高價。
+  // 06. 由收錄資料生成可用選項，避免顯示尚未查證的卡別。
+  for (const district of new Set(cinemas.map(item => item.district))) {
+    districtSelect.add(new Option(district, district));
+  }
+  const typeSelect = document.querySelector("#offerType");
+  for (const type of new Set(deals.map(item => item.type))) {
+    typeSelect.add(new Option(typeNames[type] + "優惠", type));
+  }
+  const cards = new Set(deals.map(item => item.card));
+  if ([...cards].some(key => key !== "none")) {
+    document.querySelector("#cardHelp").textContent = "可複選，未勾選時顯示全部方案。";
+    for (const key of cards) {
+      const label = document.createElement("label");
+      label.className = "check-option";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.name = "card";
+      input.value = key;
+      label.append(input, cardNames[key]);
+      document.querySelector("#cardOptions").append(label);
+    }
+  }
+
+  // 初始化：顯示所有優惠，預設由低價到高價。
   updateCinemaOptions();
   updateBudget();
   renderResults();

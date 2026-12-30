@@ -32,12 +32,12 @@
       <div class="hero-content">
         <p class="hero-eyebrow"><img class="ui-icon" src="assets/cd-pin.svg" alt=""> 台中市 · 一般 2D 電影票</p>
         <h1 id="heroTitle">看電影，<span>不必多花錢。</span></h1>
-        <p class="hero-description">比較影城與信用卡優惠，找到適合你的購票方式。</p>
+        <p class="hero-description">比較影城票價與適用條件，找到適合你的購票方式。</p>
       </div>
       <div class="hero-art" aria-hidden="true"><img src="assets/CineDeal_G03.svg" alt=""></div>
     </section>
 
-    <div class="demo-notice"><img class="ui-icon" src="assets/cd-info.svg" alt=""><p><strong>專題展示版本</strong>｜目前使用虛構影城、信用卡及票價資料，非實際購票優惠。</p></div>
+    <div class="demo-notice"><img class="ui-icon" src="assets/cd-info.svg" alt=""><p><strong>專題展示版本</strong>｜票價查核於 2026/12/30，未含特殊場次加價及手續費。各館片單可能不同，購票前請確認官方公告。</p></div>
 
     <section id="search" class="search-layout" aria-label="優惠搜尋">
       <aside class="filter-panel" aria-label="篩選條件">
@@ -47,7 +47,7 @@
           <form id="filterForm">
             <div class="form-group">
               <label for="district">觀影地區</label>
-              <select id="district" name="district"><option value="all">不限地區</option><option value="西屯區">西屯區</option><option value="北區">北區</option><option value="南屯區">南屯區</option><option value="東區">東區</option></select>
+              <select id="district" name="district"><option value="all">不限地區</option></select>
             </div>
             <div class="form-group">
               <label for="cinema">影城分店</label>
@@ -61,14 +61,13 @@
                 <label class="option"><input type="radio" name="day" value="weekend">假日</label>
               </div>
             </fieldset>
-            <fieldset class="form-group section-separator">
-              <legend>持有的信用卡</legend>
-              <p class="field-help">可複選；不勾選則瀏覽全部優惠。</p>
-              <label class="check-option"><input type="checkbox" name="card" value="none">無需信用卡</label>
-              <label class="check-option"><input type="checkbox" name="card" value="a">A 銀行｜經典卡</label>
-              <label class="check-option"><input type="checkbox" name="card" value="b">B 銀行｜享樂卡</label>
-              <label class="check-option"><input type="checkbox" name="card" value="c">C 銀行｜生活卡</label>
-              <label class="check-option"><input type="checkbox" name="card" value="d">D 銀行｜回饋卡</label>
+            <div class="form-group section-separator">
+              <label for="offerType">優惠類型</label>
+              <select id="offerType" name="offerType"><option value="all">不限類型</option></select>
+            </div>
+            <fieldset id="cardOptions" class="form-group">
+              <legend>信用卡優惠</legend>
+              <p class="field-help" id="cardHelp">2027 年銀行優惠待核對，目前僅列無需信用卡的方案。</p>
             </fieldset>
             <fieldset class="form-group section-separator">
               <legend>身分資格</legend>
@@ -79,9 +78,9 @@
               </div>
             </fieldset>
             <div class="form-group budget-group">
-              <div class="label-row"><label for="budget">單張票價上限</label><output id="budgetValue" for="budget">NT$ 450</output></div>
-              <input id="budget" name="budget" type="range" min="150" max="450" step="10" value="450">
-              <div class="range-labels"><span>NT$ 150</span><span>NT$ 450</span></div>
+              <div class="label-row"><label for="budget">單張票價上限</label><output id="budgetValue" for="budget">NT$ 400</output></div>
+              <input id="budget" name="budget" type="range" min="150" max="400" step="10" value="400">
+              <div class="range-labels"><span>NT$ 150</span><span>NT$ 400</span></div>
             </div>
             <div class="actions">
               <button type="submit" class="button button-primary"><img class="ui-icon icon-invert" src="assets/cd-search.svg" alt="">搜尋優惠</button>
@@ -109,16 +108,16 @@
     <section id="guide" class="guide" aria-labelledby="guideHeading">
       <h2 id="guideHeading">使用說明</h2>
       <div class="guide-grid">
-        <div><h3>設定觀影條件</h3><p>選擇地區、影城、日別，以及持有的卡別或身分資格。</p></div>
+        <div><h3>設定觀影條件</h3><p>選擇地區、影城、日別，優惠類型與身分資格。</p></div>
         <div><h3>比較票價</h3><p>按下搜尋優惠，依價格或節省金額排序，找出合適方案。</p></div>
-        <div><h3>確認適用規定</h3><p>展開卡片閱讀資格及限制。正式版購票前仍須查核官方優惠。</p></div>
+        <div><h3>確認適用規定</h3><p>展開卡片閱讀資格及限制。購票前請查閱影城官網。</p></div>
       </div>
     </section>
   </main>
   <footer class="site-footer">
     <div class="container footer-inner">
       <a class="brand" href="#top"><img class="brand-logo" src="assets/logo-h01.svg" alt="CineDeal 電影優惠通"></a>
-      <div><p>期末專題原型 · 資料版本 v1.0</p><p>資料來源：教學用模擬資料｜不提供購票或真實優惠查詢。</p></div>
+      <div><p>期末專題原型 · 資料查核 2026/12/30</p><p>資料來源：影城官網｜僅供比較，不提供購票服務。</p></div>
     </div>
   </footer>
 </body>
