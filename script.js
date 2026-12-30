@@ -205,6 +205,7 @@ if (typeof document !== "undefined") {
   filterToggle.addEventListener("click", function() {
     const open = filterPanel.classList.toggle("is-open");
     filterToggle.setAttribute("aria-expanded", String(open));
+    if (open) filterToggle.scrollIntoView({ block: "start" });
   });
   menuToggle.addEventListener("click", function() {
     const open = navigation.classList.toggle("is-open");

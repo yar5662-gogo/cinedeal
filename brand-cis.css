@@ -54,13 +54,13 @@ body {
   .hero-art { height:172px; max-width:320px; }
 }
 @media(max-width:600px) {
-  .header-inner { min-height:76px; }
-  .brand-logo { width:220px; }
+  .header-inner { min-height:68px; }
+  .brand-logo { width:clamp(168px, 52vw, 208px); }
   .nav { top:68px; }
   .hero { min-height:0; height:auto; padding:22px 18px 16px; flex-direction:column; align-items:stretch; gap:14px; }
   .hero h1 { font-size:32px; letter-spacing:-.4px; }
   .hero-description { font-size:14px; margin-top:9px; }
-  .hero-art { display:flex; width:100%; height:132px; max-width:none; border-radius:14px; }
+  .hero-art { display:flex; width:100%; height:112px; max-width:none; border-radius:14px; }
   .hero-eyebrow { font-size:12px; margin-bottom:9px; }
   .demo-notice { padding:10px; }
   .ticket-icon img { width:22px; height:22px; }
@@ -71,10 +71,10 @@ body {
   .results-toolbar h2 { font-size:19px; }
   .sort-label select { width:136px; }
   .deal-details { margin-top:12px; padding-top:7px; }
-  .filter-content .radio-options.three { gap:18px; }
+
 }
 @media(max-width:340px) {
-  .results-toolbar {flex-wrap:wrap;}
+
   .header-inner {gap:8px;}
 }
 
@@ -104,4 +104,56 @@ body {
 @media (min-width: 601px) {
   .card-price { min-width: 126px; }
   .card-price .price { font-size: 36px; font-weight: 750; }
+}
+
+/* 期末展示版：觸控篩選、票價與來源 */
+@media (max-width:1023px) {
+  .clear-results, .option, .check-option, .nav a { min-height:44px; }
+  .filter-content select { font-size:16px; text-overflow:ellipsis; }
+  .filter-content .radio-options.three { gap:8px; }
+  .filter-content .option {
+    flex:1; justify-content:center; border:1px solid var(--color-border);
+    border-radius:8px; padding:4px; white-space:nowrap;
+  }
+  .option:has(input:checked) {
+    color:var(--color-primary-hover); border-color:var(--color-primary);
+    background:var(--color-primary-light);
+  }
+  .filter-count {
+    background:var(--color-primary); color:white; font-size:13px;
+    border-radius:20px; padding:2px 8px;
+  }
+  .source-link { display:inline-flex; align-items:center; min-height:44px; }
+}
+@media (max-width:600px) {
+  .hero-description { text-wrap:pretty; }
+  .results-toolbar { position:relative; display:block; }
+  .results-toolbar h2 { min-height:44px; display:flex; align-items:center; margin-right:138px; }
+  .results-count { margin-top:4px; }
+  .sort-label { position:absolute; top:0; right:0; }
+  .sort-label select { width:134px; font-size:14px; padding-right:27px; }
+  .card-main { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; }
+  .card-title { line-height:1.45; }
+  .card-subtitle { font-size:14px; }
+  .card-meta { font-size:12px; }
+  .tag { max-width:100%; }
+  .deal-details { padding-top:9px; }
+  .details-content { padding:14px; margin-top:4px; gap:12px; }
+  .details-content dd { line-height:1.65; }
+  .details-content .source-link { display:flex; width:fit-content; }
+  .filter-chip { max-width:100%; }
+  .field-help { font-size:13px; }
+}
+@media (max-width:380px) {
+  .card-main { grid-template-columns:minmax(0,1fr); }
+  .card-price {
+    display:flex; width:100%; align-items:baseline; gap:8px;
+    flex-wrap:wrap; text-align:left;
+  }
+  .card-price .price { order:-1; }
+  .card-price .savings { margin-left:auto; padding:3px 5px; font-size:12px; }
+  .original-price { font-size:12px; }
+  .results-toolbar h2 { font-size:17px; }
+  .filter-content .radio-options.three { gap:4px; }
+  .filter-content .option { gap:4px; }
 }
