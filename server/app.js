@@ -8,6 +8,21 @@ app.get('/api/v1/health', (_req, res) => {
   res.json({ service: 'cinedeal-api', status: 'ok' });
 });
 
+const { createPool, checkDatabase } = require('./database');
+
+app.get('/api/v1/health/db', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    app.locals.dbPool ??= createPool();
+    if (await checkDatabase(app.locals.dbPool)) {
+      return res.json({ status: 'ok' });
+    }
+  } catch {
+    // Keep connection errors and configuration out of public responses.
+  }
+  return res.status(503).json({ status: 'unavailable' });
+});
+
 if (require.main === module) {
   const port = Number(process.env.PORT || 3000);
   const server = app.listen(port, '127.0.0.1', error => {
