@@ -77,3 +77,31 @@ body {
   .results-toolbar {flex-wrap:wrap;}
   .header-inner {gap:8px;}
 }
+
+/* 期末展示版：先看票價與資格，再展開查閱來源。 */
+.results-panel { scroll-margin-top: 24px; }
+.results-count { font-variant-numeric: tabular-nums; color: #40516b; }
+.clear-results {
+  display: block; background: transparent; border: 0; margin: 0 0 5px auto;
+  padding: 6px 0; color: var(--color-primary-hover); font-size: 14px;
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.pending-notice { font-size: 14px; color: #85430b; margin: 0 0 10px; }
+.card-info > div { min-width: 0; }
+.card-title { overflow-wrap: anywhere; text-wrap: balance; }
+.card-subtitle { font-size: 16px; font-weight: 600; color: var(--color-text); }
+.card-meta { font-size: 13px; }
+.card-price { white-space: nowrap; }
+.card-price .savings {
+  display: inline-block; background: #e5f6ef; color: #116346;
+  padding: 3px 8px; border-radius: 6px;
+}
+.tag.requirement { background: var(--color-primary-light); color: #23499d; }
+.source-link { color: var(--color-primary-hover); text-decoration: underline; text-underline-offset: 3px; }
+.deal-details summary:hover .details-label { text-decoration: underline; }
+.deal-details[open] summary { color: var(--color-primary-hover); }
+.details-content dd, .filter-chip { overflow-wrap: anywhere; }
+@media (min-width: 601px) {
+  .card-price { min-width: 126px; }
+  .card-price .price { font-size: 36px; font-weight: 750; }
+}

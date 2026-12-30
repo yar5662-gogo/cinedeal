@@ -82,8 +82,9 @@
               <input id="budget" name="budget" type="range" min="150" max="400" step="10" value="400">
               <div class="range-labels"><span>NT$ 150</span><span>NT$ 400</span></div>
             </div>
+            <p id="pendingNotice" class="pending-notice" role="status" hidden>條件已變更，按「搜尋優惠」更新結果。</p>
             <div class="actions">
-              <button type="submit" class="button button-primary"><img class="ui-icon icon-invert" src="assets/cd-search.svg" alt="">搜尋優惠</button>
+              <button type="submit" class="button button-primary"><img class="ui-icon icon-invert" src="assets/cd-search.svg" alt=""><span id="searchLabel">搜尋優惠</span></button>
               <button type="button" class="button button-secondary" id="resetButton"><img class="ui-icon" src="assets/cd-reset.svg" alt="">重設條件</button>
             </div>
           </form>
@@ -91,14 +92,15 @@
       </aside>
       <section class="results-panel" aria-labelledby="resultsHeading" id="resultsPanel">
         <div class="results-toolbar">
-          <div><h2 id="resultsHeading">優惠搜尋結果</h2><p id="resultsCount" class="results-count" role="status" aria-live="polite"></p></div>
+          <div><h2 id="resultsHeading" tabindex="-1">優惠搜尋結果</h2><p id="resultsCount" class="results-count" role="status" aria-live="polite"></p></div>
           <label class="sort-label"><span>排序</span><select id="sort" name="sort" aria-label="排序方式"><option value="price-asc">價格由低至高</option><option value="price-desc">價格由高至低</option><option value="savings">節省金額最多</option></select></label>
         </div>
+        <button type="button" class="clear-results" id="clearResults" hidden>清除已套用條件</button>
         <div id="appliedFilters" class="applied-filters" hidden></div>
         <div id="dealList" class="deal-list"></div>
         <div id="emptyState" class="empty-state" hidden>
           <div class="empty-icon"><img src="assets/cd-empty.svg" alt=""></div>
-          <h3>找不到符合條件的優惠</h3><p>試著放寬票價預算、選擇其他影城，或重設篩選條件。</p>
+          <h3>找不到符合條件的優惠</h3><p>提高單張票價上限，或改選「不限類型」再搜尋。</p>
           <button type="button" id="emptyReset" class="button button-primary">清除所有篩選</button>
         </div>
         <noscript><p>請啟用 JavaScript，才能使用優惠篩選器。</p></noscript>

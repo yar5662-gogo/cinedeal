@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const { deals, cinemas } = require("./deals.js");
-const { filterDeals, sortDeals, defaultFilters } = require("./script.js");
+const { filterDeals, sortDeals, defaultFilters, filtersChanged } = require("./script.js");
 const select = changes => filterDeals(deals, { ...defaultFilters(), ...changes });
 assert.equal(cinemas.length, 4);
 assert.equal(select({}).length, 11);
@@ -26,4 +26,8 @@ for (const d of deals) {
   assert.equal(d.savings, d.original - d.price);
   assert.ok(d.source.startsWith("https://") && d.checked && d.condition && d.validity);
 }
+assert.equal(filtersChanged({ type:"all", ...defaultFilters() }, defaultFilters()), false);
+assert.equal(filtersChanged({ ...defaultFilters(), budget:150 }, defaultFilters()), true);
+assert.equal(filtersChanged({ ...defaultFilters(), type:"student" }, defaultFilters()), true);
+assert.equal(filtersChanged({ ...defaultFilters(), cards:["none"] }, defaultFilters()), true);
 console.log("PASS: 11 offers, filters, sorting, savings and source metadata");

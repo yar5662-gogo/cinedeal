@@ -20,7 +20,13 @@ function sortDeals(data, order) {
 function defaultFilters() {
   return { district:"all", cinema:"all", day:"all", cards:[], type:"all", identity:"all", budget:400 };
 }
-if (typeof module !== "undefined") module.exports = { filterDeals, sortDeals, defaultFilters };
+function filtersChanged(draft, applied) {
+  return Object.keys(draft).some(key => key === "cards"
+    ? draft.cards.length !== applied.cards.length || draft.cards.some(card => !applied.cards.includes(card))
+    : draft[key] !== applied[key]);
+}
+
+if (typeof module !== "undefined") module.exports = { filterDeals, sortDeals, defaultFilters, filtersChanged };
 
 // 02. 使用 DOM 取得表單、按鈕及結果區塊。
 if (typeof document !== "undefined") {
@@ -66,12 +72,32 @@ if (typeof document !== "undefined") {
   }
   function updateBudget() { budgetValue.textContent = "NT$ " + budget.value; }
 
+  function previewFilters() {
+    const draft = readForm();
+    const changed = filtersChanged(draft, currentFilters);
+    const count = filterDeals(deals, draft).length;
+    document.querySelector("#pendingNotice").hidden = !changed;
+    document.querySelector("#searchLabel").textContent = changed
+      ? "搜尋優惠（" + count + " 筆）" : "搜尋優惠";
+  }
+
+  function showResults() {
+    if (window.matchMedia("(max-width: 1023px)").matches) closeFilter();
+    const heading = document.querySelector("#resultsHeading");
+    heading.focus({ preventScroll: true });
+    document.querySelector("#resultsPanel").scrollIntoView({ block: "start" });
+  }
+
   // 04. 使用 template literal 建立卡片（僅由本地、已核對的靜態資料生成）。
   function createCard(deal) {
     const card = document.createElement("article");
     card.className = "deal-card";
     const cardLabel = cardNames[deal.card];
     const eligibility = deal.condition;
+    const requirement = {
+      member: "須全額使用儲值金", morning: "限指定早場",
+      receipt: "須持當期全聯紙本發票", student: "須出示學生證"
+    }[deal.type] || cardLabel;
     const dayClass = deal.day === "all" ? "success" : "warning";
     card.innerHTML = `
       <div class="card-main">
@@ -80,28 +106,27 @@ if (typeof document !== "undefined") {
           <div>
             <h3 class="card-title">${deal.cinemaName}</h3>
             <p class="card-subtitle">${deal.title}</p>
-            <p class="card-meta">${deal.district} · ${typeNames[deal.type]}優惠</p>
+            <p class="card-meta">${deal.district} · ${cardLabel}</p>
           </div>
         </div>
         <div class="card-price">
-          <del class="original-price">NT$ ${deal.original}</del>
+          <div class="original-price">全票 <del>NT$ ${deal.original}</del></div>
           <div class="price"><span class="price-unit">NT$ </span>${deal.price}</div>
           <div class="savings">省下 NT$ ${deal.savings}</div>
         </div>
       </div>
       <div class="tags">
-        <span class="tag ${deal.card === "none" ? "" : "credit"}">${deal.card === "none" ? "無需信用卡" : "信用卡優惠"}</span>
+        <span class="tag requirement">${requirement}</span>
         <span class="tag ${dayClass}">${dayNames[deal.day]}</span>
         <span class="tag">一般 2D</span>
-        ${deal.identity === "student" ? '<span class="tag warning">限學生</span>' : ""}
       </div>
       <details class="deal-details">
-        <summary>優惠詳細資訊 <span class="chevron" aria-hidden="true"></span></summary>
+        <summary><span class="details-label">適用條件與官方票價</span> <span class="chevron" aria-hidden="true"></span></summary>
         <dl class="details-content">
           <div><dt>適用資格</dt><dd>${cardLabel}；${eligibility}</dd></div>
           <div><dt>觀影限制</dt><dd>${dayNames[deal.day]}，單張一般 2D 電影票。</dd></div>
           <div><dt>活動期限</dt><dd>${deal.validity}</dd></div>
-          <div><dt>資料來源</dt><dd><a href="${deal.source}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">影城官方票價 ↗</a>（${deal.checked} 查核）</dd></div>
+          <div><dt>資料來源</dt><dd><a href="${deal.source}" target="_blank" rel="noopener noreferrer" class="source-link">影城官方票價 ↗</a>（${deal.checked} 查核）</dd></div>
         </dl>
       </details>`;
     return card;
@@ -122,6 +147,11 @@ if (typeof document !== "undefined") {
     const sorted = sortDeals(filtered, sortSelect.value);
     const labels = appliedLabels(currentFilters);
     resultsCount.textContent = labels.length ? "找到 " + sorted.length + " 筆符合條件的優惠" : "目前共 " + sorted.length + " 筆優惠";
+    if (sorted.length) {
+      const lowest = Math.min(...sorted.map(item => item.price));
+      resultsCount.textContent += " · 最低 NT$ " + lowest;
+    }
+    document.querySelector("#clearResults").hidden = !labels.length || !sorted.length;
     dealList.replaceChildren();
     sorted.forEach(function(deal) { dealList.appendChild(createCard(deal)); });
     emptyState.hidden = sorted.length !== 0;
@@ -154,17 +184,20 @@ if (typeof document !== "undefined") {
     sortSelect.value = "price-asc";
     currentFilters = defaultFilters();
     renderResults();
+    previewFilters();
+    showResults();
   }
   districtSelect.addEventListener("change", updateCinemaOptions);
   budget.addEventListener("input", updateBudget);
+  form.addEventListener("change", previewFilters);
+  budget.addEventListener("input", previewFilters);
+  document.querySelector("#clearResults").addEventListener("click", resetFilters);
   form.addEventListener("submit", function(event) {
     event.preventDefault();
     currentFilters = readForm();
     renderResults();
-    if (window.matchMedia("(max-width: 1023px)").matches) {
-      closeFilter();
-      document.querySelector("#resultsPanel").scrollIntoView({block:"start"});
-    }
+    previewFilters();
+    showResults();
   });
   sortSelect.addEventListener("change", renderResults);
   document.querySelector("#resetButton").addEventListener("click", resetFilters);
@@ -213,4 +246,5 @@ if (typeof document !== "undefined") {
   updateCinemaOptions();
   updateBudget();
   renderResults();
+  previewFilters();
 }
