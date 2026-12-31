@@ -7,11 +7,16 @@
   },
   "scripts": {
     "start": "node app.js",
-    "test": "node --test health.test.js && node ../test-logic.js",
+    "test": "node --test health.test.js migrate.test.js staging.test.js verify.test.js && node ../test-logic.js",
     "db:status": "node migrate.js status",
     "db:up": "node migrate.js up",
     "db:down": "node migrate.js down",
-    "test:migrations": "node --test migrate.test.js"
+    "test:migrations": "node --test migrate.test.js",
+    "staging:status": "node staging.js status",
+    "staging:up": "node staging.js up",
+    "staging:seed": "node staging.js seed",
+    "staging:verify": "node staging.js verify",
+    "test:staging": "node --test staging.test.js verify.test.js"
   },
   "dependencies": {
     "express": "5.3.0",
