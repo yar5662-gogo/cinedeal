@@ -47,9 +47,9 @@ async function seed(db) {
     await check('SELECT json_build_array(code,original_price,ticket_format,effective_from,effective_to,checked_at,source_url) item FROM ticket_prices JOIN cinemas ON cinemas.id=cinema_id',
       cinemas.map(([c,n,b,d,p,u])=>[c,p,'2d',date,null,date,u]));
     await check('SELECT json_build_array(code,name,sort_order,is_active) item FROM deal_types',types.map((t,i)=>[...t,i+1,true]));
-    await check(`SELECT json_build_array(c.code,t.code,d.price,d.title,d.conditions,d.day_type,d.identity_type,d.checked_at,d.validity_note,d.source_url,d.status,d.ticket_format) item
+    await check(`SELECT json_build_array(c.code,t.code,d.price,d.title,d.conditions,d.day_type,d.identity_type,d.checked_at,d.validity_note,d.source_url,d.status,d.ticket_format,d.starts_on,d.ends_on) item
       FROM deals d JOIN cinemas c ON c.id=d.cinema_id JOIN deal_types t ON t.id=d.deal_type_id`,
-      deals.map(d=>[...d,date,note,cinemas.find(c=>c[0]===d[0])[5],'approved','2d']));
+      deals.map(d=>[...d,date,note,cinemas.find(c=>c[0]===d[0])[5],'approved','2d',null,null]));
     const [audit] = await rows(`SELECT count(distinct r.deal_id)::int n FROM deal_revisions r JOIN admin_users a ON a.id=r.admin_user_id
       WHERE a.auth_subject=$1 AND NOT a.is_active AND r.action='create'`,[actor]);
     equal(audit.n,11);
