@@ -17,9 +17,9 @@ function config(env) {
 }
 function command(args) {
   const [mode,confirmation] = args;
-  if ((mode === 'status' && args.length === 1) ||
+  if ((['status','verify'].includes(mode) && args.length === 1) ||
       (['up','seed'].includes(mode) && args.length === 2 && confirmation === database)) return mode;
-  throw Error('Use status, up cinedeal_staging or seed cinedeal_staging');
+  throw Error('Use status, verify, up cinedeal_staging or seed cinedeal_staging');
 }
 async function checkTarget(client, staging) {
   const {rows:[r]} = await client.query(`SELECT current_database() db,current_user usr,session_user login,

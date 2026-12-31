@@ -37,23 +37,7 @@ async function seed(db, staging = false) {
       await db.query('SET CONSTRAINTS ALL IMMEDIATE');
       await rows('UPDATE admin_users SET is_active=false WHERE id=$1',[user.id]);
     }
-    // Verify business keys and source values even on a repeated run. Never overwrite edits.
-    const check = async (sql,expected) => {
-      const actual = (await rows(sql)).map(r=>JSON.stringify(r.item)).sort();
-      equal(actual,expected.map(v=>JSON.stringify(v)).sort());
-    };
-    await check('SELECT json_build_array(code,name,brand,district,city,is_active,official_url) item FROM cinemas',
-      cinemas.map(([c,n,b,d,p,u])=>[c,n,b,d,city,true,u]));
-    await check('SELECT json_build_array(code,original_price,ticket_format,effective_from,effective_to,checked_at,source_url) item FROM ticket_prices JOIN cinemas ON cinemas.id=cinema_id',
-      cinemas.map(([c,n,b,d,p,u])=>[c,p,'2d',date,null,date,u]));
-    await check('SELECT json_build_array(code,name,sort_order,is_active) item FROM deal_types',types.map((t,i)=>[...t,i+1,true]));
-    await check(`SELECT json_build_array(c.code,t.code,d.price,d.title,d.conditions,d.day_type,d.identity_type,d.checked_at,d.validity_note,d.source_url,d.status,d.ticket_format,d.starts_on,d.ends_on) item
-      FROM deals d JOIN cinemas c ON c.id=d.cinema_id JOIN deal_types t ON t.id=d.deal_type_id`,
-      deals.map(d=>[...d,date,note,cinemas.find(c=>c[0]===d[0])[5],'approved','2d',null,null]));
-    const [audit] = await rows(`SELECT count(distinct r.deal_id)::int n FROM deal_revisions r JOIN admin_users a ON a.id=r.admin_user_id
-      WHERE a.auth_subject=$1 AND NOT a.is_active AND r.action='create'`,[actor]);
-    equal(audit.n,11);
-    equal((await rows('SELECT * FROM visible_prices($1)',[date])).length,11);
+    await verifySeed(rows);
     await db.query('COMMIT');
     return fresh?'Imported':'Already seeded';
   } catch(e) {
@@ -61,6 +45,26 @@ async function seed(db, staging = false) {
     throw e;
   }
 }
+async function verifySeed(rows) {
+  // Verify business keys and source values even on a repeated run. Never overwrite edits.
+  const check = async (sql,expected) => {
+    const actual = (await rows(sql)).map(r=>JSON.stringify(r.item)).sort();
+    equal(actual,expected.map(v=>JSON.stringify(v)).sort());
+  };
+  await check('SELECT json_build_array(code,name,brand,district,city,is_active,official_url) item FROM cinemas',
+    cinemas.map(([c,n,b,d,p,u])=>[c,n,b,d,city,true,u]));
+  await check('SELECT json_build_array(code,original_price,ticket_format,effective_from,effective_to,checked_at,source_url) item FROM ticket_prices JOIN cinemas ON cinemas.id=cinema_id',
+    cinemas.map(([c,n,b,d,p,u])=>[c,p,'2d',date,null,date,u]));
+  await check('SELECT json_build_array(code,name,sort_order,is_active) item FROM deal_types',types.map((t,i)=>[...t,i+1,true]));
+  await check(`SELECT json_build_array(c.code,t.code,d.price,d.title,d.conditions,d.day_type,d.identity_type,d.checked_at,d.validity_note,d.source_url,d.status,d.ticket_format,d.starts_on,d.ends_on) item
+    FROM deals d JOIN cinemas c ON c.id=d.cinema_id JOIN deal_types t ON t.id=d.deal_type_id`,
+    deals.map(d=>[...d,date,note,cinemas.find(c=>c[0]===d[0])[5],'approved','2d',null,null]));
+  const [audit] = await rows(`SELECT count(distinct r.deal_id)::int n FROM deal_revisions r JOIN admin_users a ON a.id=r.admin_user_id
+    WHERE a.auth_subject=$1 AND NOT a.is_active AND r.action='create'`,[actor]);
+  equal(audit.n,11);
+  equal((await rows('SELECT * FROM visible_prices($1)',[date])).length,11);
+}
+
 async function main(){
   const db = new Client(config(process.env));
   await db.connect();
@@ -68,4 +72,4 @@ async function main(){
   finally { await db.end(); }
 }
 if(require.main===module) main().catch(e=>{ console.error(e.code||e.message); process.exitCode=1; });
-module.exports={seed};
+module.exports={seed,verifySeed};

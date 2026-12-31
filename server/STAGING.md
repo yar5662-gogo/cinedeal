@@ -29,3 +29,19 @@ If disconnected, inspect status before retrying. No staging down command.
 The API and local CLI remain independent. No automatic migrations on deployment.
 Run npm.cmd run test:staging for offline guard tests. Review the host fingerprint
 and fixture together if the Neon endpoint changes.
+
+## STEP 07 - read-only verification
+Use the same PowerShell block above, replacing the status line with
+~~~powershell
+npm.cmd run staging:verify
+if ($LASTEXITCODE -ne 0) { throw 'Staging verification failed' }
+~~~
+Expect PASS STEP 07 only after rollback. This compares the exact initial seed
+baseline, migration hashes, audit coverage, validated FK count, and each visible
+price and saving on the seed date and today in Taipei in one read-only snapshot.
+Later legitimate edits can cause a mismatch. Inspect differences before acting.
+Do not reseed to fix a failed check.
+
+From server, npm test includes health, migration, staging, verification and
+frontend logic tests without a live database. npm run test:migrations and
+npm run test:staging remain available separately.
