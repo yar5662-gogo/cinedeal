@@ -1,0 +1,162 @@
+{
+  "blob": "9edd9a1699bbc079db24a800ba7372cda9bd68e7",
+  "date": "2026-12-30",
+  "note": "常態票價，依影城最新公告為準",
+  "cinemas": [
+    [
+      "top",
+      "台中大遠百威秀影城",
+      "威秀影城",
+      "西屯區",
+      350,
+      "https://www.vscinemas.com.tw/theater/detail2.aspx?id=11"
+    ],
+    [
+      "tiger",
+      "MUVIE CINEMAS 台中 TIGER CITY",
+      "MUVIE CINEMAS",
+      "西屯區",
+      360,
+      "https://www.vscinemas.com.tw/theater/detail2.aspx?id=12"
+    ],
+    [
+      "ifg",
+      "台中 iFG 遠雄廣場威秀影城",
+      "威秀影城",
+      "東區",
+      340,
+      "https://www.vscinemas.com.tw/theater/detail.aspx?id=26"
+    ],
+    [
+      "ucc",
+      "全球影城",
+      "全球影城",
+      "西區",
+      200,
+      "https://www.ucc-cinema.com.tw/about-us.html"
+    ]
+  ],
+  "types": [
+    [
+      "member",
+      "儲值會員"
+    ],
+    [
+      "morning",
+      "早場"
+    ],
+    [
+      "student",
+      "學生"
+    ],
+    [
+      "receipt",
+      "發票"
+    ],
+    [
+      "credit",
+      "信用卡"
+    ]
+  ],
+  "deals": [
+    [
+      "top",
+      "member",
+      270,
+      "iShow 儲值會員票",
+      "限 iShow 會員以儲值金全額付款，僅註冊會員不適用。",
+      "all",
+      "all"
+    ],
+    [
+      "top",
+      "morning",
+      310,
+      "早場優惠票",
+      "限影城標示為早場的場次，請先核對放映時間。",
+      "all",
+      "all"
+    ],
+    [
+      "top",
+      "student",
+      330,
+      "學生優待票",
+      "限學生本人，購票、取票及入場時請備妥有效學生證。",
+      "all",
+      "student"
+    ],
+    [
+      "tiger",
+      "member",
+      280,
+      "iShow 儲值會員票",
+      "限 iShow 會員以儲值金全額付款，僅註冊會員不適用。",
+      "all",
+      "all"
+    ],
+    [
+      "tiger",
+      "morning",
+      320,
+      "早場優惠票",
+      "限影城標示為早場的場次，請先核對放映時間。",
+      "all",
+      "all"
+    ],
+    [
+      "tiger",
+      "student",
+      340,
+      "學生優待票",
+      "限學生本人，購票、取票及入場時請備妥有效學生證。",
+      "all",
+      "student"
+    ],
+    [
+      "ifg",
+      "member",
+      260,
+      "iShow 儲值會員票",
+      "限 iShow 會員以儲值金全額付款，僅註冊會員不適用。",
+      "all",
+      "all"
+    ],
+    [
+      "ifg",
+      "morning",
+      300,
+      "早場優惠票",
+      "限影城標示為早場的場次，請先核對放映時間。",
+      "all",
+      "all"
+    ],
+    [
+      "ifg",
+      "student",
+      310,
+      "學生優待票",
+      "限學生本人，購票、取票及入場時請備妥有效學生證。",
+      "all",
+      "student"
+    ],
+    [
+      "ucc",
+      "student",
+      150,
+      "學生優待票",
+      "限學生本人，購票、取票及入場時請備妥有效學生證。",
+      "all",
+      "student"
+    ],
+    [
+      "ucc",
+      "receipt",
+      150,
+      "全聯發票平日優惠",
+      "限週一至週五平日，須出示當期全聯紙本發票。",
+      "weekday",
+      "all"
+    ]
+  ]
+}
