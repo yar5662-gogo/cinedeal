@@ -7,7 +7,11 @@
   },
   "scripts": {
     "start": "node app.js",
-    "test": "node --test health.test.js && node ../test-logic.js"
+    "test": "node --test health.test.js && node ../test-logic.js",
+    "db:status": "node migrate.js status",
+    "db:up": "node migrate.js up",
+    "db:down": "node migrate.js down",
+    "test:migrations": "node --test migrate.test.js"
   },
   "dependencies": {
     "express": "5.3.0",
