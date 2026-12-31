@@ -10,7 +10,18 @@ app.get('/api/v1/health', (_req, res) => {
 });
 
 const { createPool, checkDatabase } = require('./database');
-const { withRead } = require('./reads');
+const { withRead, checkReads } = require('./reads');
+
+app.get('/api/v1/ready', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    app.locals.dbPool ??= createPool();
+    await checkReads(app.locals.dbPool, {probeOnly:true});
+    return res.json({status:'ready'});
+  } catch {
+    return res.status(503).json({status:'unavailable'});
+  }
+});
 
 const { parseDeals, listDeals } = require('./deals');
 

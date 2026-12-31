@@ -24,7 +24,7 @@ async function withRead(pool,work,expected=runtime().database) {
   }
 }
 
-async function checkReads(pool) {
+async function checkReads(pool,{probeOnly=false}={}) {
   return withRead(pool,async query=>{
     const {rows:[role]}=await query(
       "SELECT has_schema_privilege('cinedeal_api','USAGE') AND NOT has_schema_privilege('cinedeal_api','CREATE') "+
@@ -34,9 +34,18 @@ async function checkReads(pool) {
     if (!role?.ok) throw Error('Unexpected privileges');
     for (const name of ['cinemas','deal_types','deals']) {
       const {rows:[access]}=await query(
-        "SELECT has_table_privilege($1::text,'SELECT') AND NOT has_table_privilege($1::text,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AS ok",
+        "SELECT has_table_privilege($1::text,'SELECT') AND NOT has_table_privilege($1::text,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') "+
+        "AND NOT has_any_column_privilege($1::text,'INSERT,UPDATE,REFERENCES') AS ok",
         ['cinedeal_api.'+name]);
       if (!access?.ok) throw Error('Unexpected view privileges');
+    }
+    if (probeOnly) {
+      // Check required columns and read access without counting the entire catalogue.
+      await query('SELECT code,name,brand,city,district FROM cinedeal_api.cinemas LIMIT 0');
+      await query('SELECT code,name,sort_order FROM cinedeal_api.deal_types LIMIT 0');
+      await query('SELECT id,cinema,cinema_name,district,type,title,conditions,original,price,savings,'+
+        'day_type,identity_type,source_url,checked_at,validity_note FROM cinedeal_api.deals LIMIT 0');
+      return;
     }
     const {rows:[counts]}=await query(
       'SELECT (SELECT count(*)::int FROM cinedeal_api.cinemas) cinemas, '+
