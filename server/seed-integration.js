@@ -23,6 +23,7 @@ test('M2-07 isolated seed lifecycle', async t => {
       EXISTS(SELECT FROM pg_database WHERE NOT datistemplate AND datname <> 'postgres') used,
       EXISTS(SELECT FROM pg_roles WHERE rolname='cinedeal_migrator') existing`);
     assert.deepEqual(result.rows,[{port:55839,used:false,existing:false}]);
+    await admin.query("CREATE ROLE cinedeal_app LOGIN PASSWORD '"+password+"'");
     await admin.query("CREATE ROLE cinedeal_migrator LOGIN PASSWORD '"+password+"'");
     await admin.query('CREATE DATABASE cinedeal_dev OWNER cinedeal_migrator');
   } finally { await admin.end(); }
@@ -57,6 +58,26 @@ test('M2-07 isolated seed lifecycle', async t => {
     assert.equal(s.deals.length,11);
     assert.equal(s.deal_revisions.length,11);
     assert.equal(s.admin_users[0].is_active,false);
+  });
+  await t.test('application can read the public projections only',async () => {
+    const {Pool}=require('pg');
+    const {checkReads}=require('./reads');
+    const pool=new Pool({user:'cinedeal_app',database:'cinedeal_dev',password,
+      host:'127.0.0.1',port:55839,max:1});
+    try {
+      const counts=await checkReads(pool);
+      assert.equal(counts.cinemas,4);
+      const {rows:[today]}=await db.query(
+        'SELECT count(*)::int n FROM cinedeal.visible_prices()');
+      assert.equal(counts.deals,today.n);
+      assert.equal(counts.types,today.n ? 4 : 0);
+      for (const sql of ['SELECT * FROM cinedeal.admin_users LIMIT 0',
+        'SELECT * FROM cinedeal.deals LIMIT 0',
+        'SELECT * FROM cinedeal_meta.migrations LIMIT 0',
+        'UPDATE cinedeal_api.cinemas SET name=name WHERE false']) {
+        await assert.rejects(pool.query(sql),{code:'42501'});
+      }
+    } finally { await pool.end(); }
   });
   await t.test('repeat leaves records unchanged',async () => {
     const before = await snapshot();

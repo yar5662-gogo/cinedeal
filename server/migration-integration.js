@@ -95,6 +95,7 @@ async function check() {
   const db = connect(), other = connect();
   try {
     await root.connect();
+    await root.query("CREATE ROLE cinedeal_app LOGIN PASSWORD '" + password + "'");
     await root.query("CREATE ROLE cinedeal_migrator LOGIN PASSWORD '" + password + "'");
     await root.query('CREATE DATABASE cinedeal_dev OWNER cinedeal_migrator');
     await assert.rejects(migrate(root, 'status'), /Unexpected/);

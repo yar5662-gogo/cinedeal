@@ -44,7 +44,7 @@ function mock(identity={},ok=true){
 }
 test('read-only status uses Taipei time and no writes',async()=>{
   const db=mock();
-  assert.deepEqual(await migrate(db,'status',undefined,undefined,true),['001_core pending','002_credit_code pending']);
+  assert.deepEqual(await migrate(db,'status',undefined,undefined,true),['001_core pending','002_credit_code pending','003_public_reads pending']);
   assert.equal(db.calls[0],'BEGIN READ ONLY');
   assert.ok(db.calls.includes("SET LOCAL TIME ZONE 'Asia/Taipei'"));
   assert.ok(!db.calls.some(s=>/^(CREATE|INSERT|UPDATE|DELETE)/.test(s)));

@@ -30,6 +30,15 @@ The API and local CLI remain independent. No automatic migrations on deployment.
 Run npm.cmd run test:staging for offline guard tests. Review the host fingerprint
 and fixture together if the Neon endpoint changes.
 
+## M3 deployment readiness
+
+For M3-08, apply 003 before deploying the API. Use GET /api/v1/ready as
+the Render readiness check. It checks the application role and the required
+columns on all three views, including when the catalogue is empty. Expect
+200 with status ready, or 503 with status unavailable. /api/v1/health/db
+only verifies database identity. Run npm run test:api:local against the
+seeded local database to exercise the visibility rules with read-only CTEs.
+
 ## STEP 07 - read-only verification
 Use the same PowerShell block above, replacing the status line with
 ~~~powershell

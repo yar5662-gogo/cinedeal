@@ -1,0 +1,733 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CineDeal 公開優惠查詢 API",
+    "version": "1.0.0-rc.1",
+    "description": "CD-DEV-001 M3-02 草案。僅涵蓋新增的公開唯讀端點。金額均為新台幣整數，savings = original - price。未提供參數套用預設值。拒絕未知、重複、空白參數及不合規的型別或列舉值。數字僅接受十進位整數。合法但無匹配的影城、地區或類型回傳 200 空陣列。信用卡暫不啟用。錯誤不得回傳 SQL、堆疊或憑證。 所有 GET 端點均不接受請求本文。回應使用 application/json。未支援的查詢參數（含 card、cards）回傳 400，前端不傳空選項。"
+  },
+  "paths": {
+    "/api/v1/cinemas": {
+      "get": {
+        "operationId": "listCinemas",
+        "summary": "影城與行政區",
+        "description": "回傳台中市啟用中的影城，依 code 升冪。行政區由前端去重，影城依區域連動。 不接受查詢參數，無符合資料時 data 為空陣列。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "查詢成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Cinema"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "code": "ifg",
+                      "name": "台中 iFG 遠雄廣場威秀影城",
+                      "brand": "威秀影城",
+                      "district": "東區",
+                      "city": "台中市"
+                    },
+                    {
+                      "code": "tiger",
+                      "name": "MUVIE CINEMAS 台中 TIGER CITY",
+                      "brand": "MUVIE CINEMAS",
+                      "district": "西屯區",
+                      "city": "台中市"
+                    },
+                    {
+                      "code": "top",
+                      "name": "台中大遠百威秀影城",
+                      "brand": "威秀影城",
+                      "district": "西屯區",
+                      "city": "台中市"
+                    },
+                    {
+                      "code": "ucc",
+                      "name": "全球影城",
+                      "brand": "全球影城",
+                      "district": "西區",
+                      "city": "台中市"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "查詢參數不符合規格。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INVALID_QUERY",
+                    "message": "查詢參數不符合規格。"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "系統暫時無法完成查詢。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "系統暫時無法完成查詢。"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "資料庫暫時無法連線。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "SERVICE_UNAVAILABLE",
+                    "message": "資料庫暫時無法連線。"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/deal-types": {
+      "get": {
+        "operationId": "listDealTypes",
+        "summary": "可用優惠類型",
+        "description": "只列符合公開條件且有可見優惠的啟用類型，依 sort_order、code 升冪。 不接受查詢參數，無符合資料時 data 為空陣列。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "查詢成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DealType"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "code": "member",
+                      "name": "儲值會員"
+                    },
+                    {
+                      "code": "morning",
+                      "name": "早場"
+                    },
+                    {
+                      "code": "student",
+                      "name": "學生"
+                    },
+                    {
+                      "code": "receipt",
+                      "name": "發票"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "查詢參數不符合規格。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INVALID_QUERY",
+                    "message": "查詢參數不符合規格。"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "系統暫時無法完成查詢。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "系統暫時無法完成查詢。"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "資料庫暫時無法連線。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "SERVICE_UNAVAILABLE",
+                    "message": "資料庫暫時無法連線。"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/deals": {
+      "get": {
+        "operationId": "listDeals",
+        "summary": "查詢一般 2D 優惠與完整詳情",
+        "description": "範例為 cinema=ucc。以 Asia/Taipei 當日 visible_prices() 為基準，排除 credit。所有條件取交集，all 不限。先篩選再排序、分頁。total 為分頁前符合筆數，totalPages 為 total 除以 pageSize 後無條件進位，零筆為 0。資料與統計須取自同一快照。 ID 一律當成字串保存。排序在後端按資料庫數值 ID 執行。票價與節省額由後端提供，查核日期採 YYYY-MM-DD。",
+        "parameters": [
+          {
+            "name": "district",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "default": "all"
+            },
+            "description": "行政區全名，取自 cinemas。"
+          },
+          {
+            "name": "cinema",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "default": "all"
+            },
+            "description": "影城 code。"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "default": "all"
+            },
+            "description": "優惠類型 code。前端 offerType 對應此欄。"
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "weekday",
+                "weekend"
+              ],
+              "default": "all"
+            },
+            "description": "指定日別仍包含 day=all。"
+          },
+          {
+            "name": "identity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "general",
+                "student"
+              ],
+              "default": "all"
+            },
+            "description": "指定身分仍包含 identity=all。"
+          },
+          {
+            "name": "budget",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 150,
+              "maximum": 400,
+              "multipleOf": 10,
+              "default": 400
+            },
+            "description": "新台幣單張優惠價上限，含等於。"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "price-asc",
+                "price-desc",
+                "savings"
+              ],
+              "default": "price-asc"
+            },
+            "description": "價格升降冪同價以數值 ID 升冪。savings 依節省額降冪、價格升冪、數值 ID 升冪。"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            },
+            "description": "由 1 起算，超出末頁回傳空陣列。"
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "description": "每頁筆數。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查詢成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Deal"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Page"
+                    }
+                  }
+                },
+                "examples": {
+                  "cinema": {
+                    "summary": "?cinema=ucc",
+                    "value": {
+                      "data": [
+                        {
+                          "id": "10",
+                          "cinema": "ucc",
+                          "cinemaName": "全球影城",
+                          "district": "西區",
+                          "type": "student",
+                          "title": "學生優待票",
+                          "condition": "限學生本人，購票、取票及入場時請備妥有效學生證。",
+                          "original": 200,
+                          "price": 150,
+                          "savings": 50,
+                          "day": "all",
+                          "identity": "student",
+                          "card": "none",
+                          "source": "https://www.ucc-cinema.com.tw/about-us.html",
+                          "checked": "2026-12-30",
+                          "validity": "常態票價，依影城最新公告為準"
+                        },
+                        {
+                          "id": "11",
+                          "cinema": "ucc",
+                          "cinemaName": "全球影城",
+                          "district": "西區",
+                          "type": "receipt",
+                          "title": "全聯發票平日優惠",
+                          "condition": "限週一至週五平日，須出示當期全聯紙本發票。",
+                          "original": 200,
+                          "price": 150,
+                          "savings": 50,
+                          "day": "weekday",
+                          "identity": "all",
+                          "card": "none",
+                          "source": "https://www.ucc-cinema.com.tw/about-us.html",
+                          "checked": "2026-12-30",
+                          "validity": "常態票價，依影城最新公告為準"
+                        }
+                      ],
+                      "meta": {
+                        "page": 1,
+                        "pageSize": 20,
+                        "total": 2,
+                        "totalPages": 1,
+                        "sort": "price-asc"
+                      }
+                    }
+                  },
+                  "empty": {
+                    "summary": "?cinema=ucc&type=morning",
+                    "value": {
+                      "data": [],
+                      "meta": {
+                        "page": 1,
+                        "pageSize": 20,
+                        "total": 0,
+                        "totalPages": 0,
+                        "sort": "price-asc"
+                      }
+                    }
+                  },
+                  "pastEnd": {
+                    "summary": "?cinema=ucc&page=2",
+                    "value": {
+                      "data": [],
+                      "meta": {
+                        "page": 2,
+                        "pageSize": 20,
+                        "total": 2,
+                        "totalPages": 1,
+                        "sort": "price-asc"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "查詢參數不符合規格。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INVALID_QUERY",
+                    "message": "查詢參數不符合規格。"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "系統暫時無法完成查詢。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "系統暫時無法完成查詢。"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "資料庫暫時無法連線。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "SERVICE_UNAVAILABLE",
+                    "message": "資料庫暫時無法連線。"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Cinema": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "district",
+          "city",
+          "brand"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "district": {
+            "type": "string",
+            "minLength": 1
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1
+          },
+          "brand": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "DealType": {
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "Deal": {
+        "type": "object",
+        "required": [
+          "id",
+          "cinema",
+          "cinemaName",
+          "district",
+          "type",
+          "title",
+          "condition",
+          "original",
+          "price",
+          "savings",
+          "day",
+          "identity",
+          "card",
+          "source",
+          "checked",
+          "validity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$",
+            "description": "穩定的 bigint 十進位字串，範例 ID 僅作示意。"
+          },
+          "cinema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cinemaName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "district": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "original": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "savings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "day": {
+            "type": "string",
+            "enum": [
+              "all",
+              "weekday",
+              "weekend"
+            ]
+          },
+          "identity": {
+            "type": "string",
+            "enum": [
+              "all",
+              "general",
+              "student"
+            ]
+          },
+          "card": {
+            "type": "string",
+            "enum": [
+              "none"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "checked": {
+            "type": "string",
+            "format": "date"
+          },
+          "validity": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "Page": {
+        "type": "object",
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "totalPages",
+          "sort"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "price-asc",
+              "price-desc",
+              "savings"
+            ]
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_QUERY",
+                  "SERVICE_UNAVAILABLE",
+                  "INTERNAL_ERROR"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
