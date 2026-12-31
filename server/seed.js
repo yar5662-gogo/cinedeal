@@ -1,4 +1,5 @@
 'use strict';
+const {checkTarget} = require('./staging-target');
 const {Client} = require('pg');
 const {files,config} = require('./migrate');
 const {deepStrictEqual: equal} = require('node:assert');
@@ -6,14 +7,13 @@ const {date,note,cinemas,types,deals} = require('./seed.json');
 const actor = 'internal:seed:m2-07';
 const city = '\u53f0\u4e2d\u5e02';
 
-async function seed(db) {
+async function seed(db, staging = false) {
   const rows = async (sql,args) => (await db.query(sql,args)).rows;
   await db.query('BEGIN');
   try {
     await db.query("SET LOCAL search_path=pg_catalog,cinedeal; SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='30s'");
     await rows('SELECT pg_advisory_xact_lock(205,1)');
-    equal(await rows("SELECT current_database() db,current_user usr,inet_server_addr()='127.0.0.1'::inet local_ip"),
-      [{db:'cinedeal_dev',usr:'cinedeal_migrator',local_ip:true}]);
+    await checkTarget(db,staging);
     equal(await rows('SELECT id,hash FROM cinedeal_meta.migrations ORDER BY id'),files().map(({id,hash})=>({id,hash})));
     await db.query('LOCK TABLE cinemas,ticket_prices,deal_types,deals,admin_users,deal_revisions,deal_credit_cards,banks,credit_cards IN SHARE ROW EXCLUSIVE MODE');
     const fresh = !(await rows('SELECT 1 FROM admin_users WHERE auth_subject=$1',[actor])).length;

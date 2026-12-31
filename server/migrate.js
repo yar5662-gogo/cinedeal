@@ -1,4 +1,5 @@
 'use strict';
+const {checkTarget} = require('./staging-target');
 
 const { readdirSync, readFileSync } = require('node:fs');
 const { join } = require('node:path');
@@ -37,7 +38,8 @@ function config(env) {
 }
 
 const ledger = 'cinedeal_meta.migrations';
-async function migrate(client, mode, target, list = files()) {
+async function migrate(client, mode, target, list = files(), staging = false) {
+  if (staging && mode === 'down') throw Error('Staging rollback disabled');
   if (!['status','up','down'].includes(mode) || (mode === 'down' ? !target : target !== undefined))
     throw Error('Use status, up or down NNN_name');
   const query = (sql, params) => client.query(sql, params);
@@ -45,8 +47,8 @@ async function migrate(client, mode, target, list = files()) {
   try {
     await query("SET LOCAL search_path=pg_catalog; SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='60s'");
     await query('SELECT pg_advisory_xact_lock(205, 1)');
-    const { rows:[identity] } = await query("SELECT current_database() AS db,current_user AS usr,to_regclass('cinedeal_meta.migrations') IS NOT NULL AS ready");
-    if (identity.db !== 'cinedeal_dev' || identity.usr !== 'cinedeal_migrator') throw Error('Unexpected database or role');
+    await checkTarget(client,staging);
+    const { rows:[identity] } = await query("SELECT to_regclass('cinedeal_meta.migrations') IS NOT NULL AS ready");
     const done = identity.ready ? (await query('SELECT id,hash FROM '+ledger+' ORDER BY id')).rows : [];
     for (const [i, row] of done.entries()) {
       if (row.id !== list[i]?.id || row.hash !== list[i].hash)
